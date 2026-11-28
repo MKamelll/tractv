@@ -1,5 +1,10 @@
-<div x-data="episode_data({% if episode.id in watches %}true{% else %}false{% endif %})"
-     class="flex flex-row gap-4 h-full w-full items-start flex-1">
+<div x-data="{marked_watched:
+  {% if episode.id in watches %}
+    true
+  {% else %}
+    false
+  {% endif %}
+  }" class="flex flex-row gap-4 h-full w-full items-start flex-1">
   {% if episode.still_path %}
     <img src="{{ episode.still_path }}"
          alt="episode_still"
@@ -10,8 +15,12 @@
     <p class="text-sm">{{ episode.overview }}</p>
   </div>
   <button class="btn btn-circle"
-          x-bind:class="marked_watched ? btn_success : btn_initial"
-          x-on:show-completed.window="marked_watched = $event.detail.status">
+          x-bind:class="marked_watched ? 'btn bg-success' : 'btn btn-outline border-primary'"
+          x-on:show-completed.window="marked_watched = $event.detail.status"
+          x-on:htmx:response-error="marked_watched = !marked_watched"
+          x-on:click="marked_watched = !marked_watched"
+          hx-post="{% url 'status_update_episode' episode.id %}"
+          hx-swap="none">
     <svg xmlns="http://www.w3.org/2000/svg"
          fill="none"
          viewBox="0 0 24 24"
@@ -22,12 +31,3 @@
     </svg>
   </button>
 </div>
-<script>
-    function episode_data(status) {
-        return {
-            marked_watched: status,
-            btn_success: "btn bg-success",
-            btn_initial: "btn btn-outline border-primary",
-        }
-    }
-</script>

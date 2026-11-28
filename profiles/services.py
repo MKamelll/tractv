@@ -26,6 +26,14 @@ def update_or_create_watch_status(profile: Profile, show_id: int, status: str) -
             EpisodeWatch.objects.bulk_create(watches)
 
 
+def update_or_create_episode_watch_status(profile: Profile, episode_id: int) -> None:
+    watch, created = EpisodeWatch.objects.get_or_create(
+        profile=profile, episode_id=episode_id
+    )
+    if not created:
+        watch.delete()
+
+
 def get_show_watch_status(profile: Profile, show_id: int) -> str | None:
     watch_status = WatchStatus.objects.filter(profile=profile, show_id=show_id).first()
     return watch_status.status if watch_status else None

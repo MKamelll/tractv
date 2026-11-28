@@ -8,6 +8,7 @@ from profiles.services import (
     get_show_watch_status,
     get_season_watch_status,
     mark_episodes_watched,
+    update_or_create_episode_watch_status,
 )
 
 
@@ -71,6 +72,17 @@ def status_update(req: HttpRequest, show_id: int, status: str) -> HttpResponse:
     try:
         update_or_create_watch_status(
             profile=req.user.profile, show_id=show_id, status=status
+        )
+        return HttpResponse(status=200)
+    except:
+        return HttpResponse(status=500)
+
+
+@login_required
+def status_update_episode(req: HttpRequest, episode_id: int) -> HttpResponse:
+    try:
+        update_or_create_episode_watch_status(
+            profile=req.user.profile, episode_id=episode_id
         )
         return HttpResponse(status=200)
     except:
