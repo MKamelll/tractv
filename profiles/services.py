@@ -7,23 +7,22 @@ class ProfilesServiceException(Exception):
     pass
 
 
-def update_or_create_watch_status(profile: Profile, show_id: int, status: str) -> None:
+def update_or_create_watch_status(profile: Profile, show_id: int, status: str) -> bool:
     existing = WatchStatus.objects.filter(profile=profile, show_id=show_id).first()
     if existing and existing.status == status:
         existing.delete()
         if status == "completed":
             epispdes_ids = get_show_episodes_ids(series_id=show_id)
             EpisodeWatch.objects.filter(episode_id__in=epispdes_ids).delete()
-    else:
-        WatchStatus.objects.update_or_create(
-            profile=profile, show_id=show_id, defaults={"status": status}
-        )
-        if status == "completed":
-            epispdes_ids = get_show_episodes_ids(series_id=show_id)
-            watches = [
-                EpisodeWatch(profile=profile, episode_id=id) for id in epispdes_ids
-            ]
-            EpisodeWatch.objects.bulk_create(watches)
+        return False
+    WatchStatus.objects.update_or_create(
+        profile=profile, show_id=show_id, defaults={"status": status}
+    )
+    if status == "completed":
+        epispdes_ids = get_show_episodes_ids(series_id=show_id)
+        watches = [EpisodeWatch(profile=profile, episode_id=id) for id in epispdes_ids]
+        EpisodeWatch.objects.bulk_create(watches)
+    return True
 
 
 def update_or_create_episode_watch_status(profile: Profile, episode_id: int) -> bool:

@@ -77,16 +77,19 @@ def status_update(req: HttpRequest, show_id: int, status: str) -> HttpResponse:
     if not isinstance(req.user, User):
         return HttpResponse(status=500)
     try:
-        update_or_create_watch_status(
+        created = update_or_create_watch_status(
             profile=req.user.profile, show_id=show_id, status=status
         )
+        if created:
+            return render(
+                request=req,
+                template_name="ui/shows/poster_card.djhtml#status-btn-gp",
+                context={"show_id": show_id, "status": status},
+            )
         return render(
             request=req,
             template_name="ui/shows/poster_card.djhtml#status-btn-gp",
-            context={
-                "show_id": show_id,
-                "status": status,
-            },
+            context={"show_id": show_id},
         )
     except:
         return render(
