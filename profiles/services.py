@@ -15,6 +15,9 @@ def update_or_create_watch_status(profile: Profile, show_id: int, status: str) -
             epispdes_ids = get_show_episodes_ids(series_id=show_id)
             EpisodeWatch.objects.filter(episode_id__in=epispdes_ids).delete()
         return False
+    if existing and existing.status == "completed":
+        epispdes_ids = get_show_episodes_ids(series_id=show_id)
+        EpisodeWatch.objects.filter(episode_id__in=epispdes_ids).delete()
     WatchStatus.objects.update_or_create(
         profile=profile, show_id=show_id, defaults={"status": status}
     )
