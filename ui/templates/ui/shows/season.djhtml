@@ -1,5 +1,42 @@
+{% partialdef marked-watched-btn %}
+<form id="marked-watched-form-{{ episode_id }}">
+    {% csrf_token %}
+    <button class="btn btn-circle {% if watched %}btn bg-success{% else %}btn btn-outline border-primary{% endif %}"
+            hx-post="{% url 'status_update_episode' episode_id %}"
+            hx-target="#marked-watched-form-{{ episode_id }}"
+            hx-swap="outerHTML">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             fill="none"
+             viewBox="0 0 24 24"
+             stroke-width="1.5"
+             stroke="currentColor"
+             class="w-6 h-auto">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+        </svg>
+    </button>
+</form>
+{% endpartialdef %}
 <div class="flex flex-col h-full justify-start w-full gap-4 bg-base-300 p-4 rounded-lg">
     {% for episode in episodes %}
-        {% include "ui/shows/episode.djhtml" %}
+        <div class="flex flex-row gap-4 h-full w-full items-start flex-1">
+            {% if episode.still_path %}
+                <img src="{{ episode.still_path }}"
+                     alt="episode_still"
+                     class="w-auto h-auto">
+            {% endif %}
+            <div class="flex flex-col gap-4 flex-1">
+                <h1 class="text-xl font-serif">{{ episode.name }}</h1>
+                <p class="text-sm">{{ episode.overview }}</p>
+            </div>
+            {% if episode.id in watches %}
+                {% with episode_id=episode.id watched=True %}
+                    {% partial marked-watched-btn %}
+                {% endwith %}
+            {% else %}
+                {% with episode_id=episode.id watched=False %}
+                    {% partial marked-watched-btn %}
+                {% endwith %}
+            {% endif %}
+        </div>
     {% endfor %}
 </div>

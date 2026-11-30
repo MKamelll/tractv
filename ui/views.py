@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from django.shortcuts import render
 from django.http import HttpRequest, HttpResponse
 from api.tmdb import tmdb_client
@@ -14,6 +15,8 @@ from profiles.services import (
 
 @login_required
 def shows(req: HttpRequest, show_id: int) -> HttpResponse:
+    if not isinstance(req.user, User):
+        return HttpResponse(status=500)
     show, seasons = get_or_fetch_show(series_id=show_id)
     status = get_show_watch_status(profile=req.user.profile, show_id=show.id) or "none"
     return render(
@@ -25,6 +28,8 @@ def shows(req: HttpRequest, show_id: int) -> HttpResponse:
 
 @login_required
 def season(req: HttpRequest, show_id: int, season_number: int) -> HttpResponse:
+    if not isinstance(req.user, User):
+        return HttpResponse(status=500)
     season, episodes, created_episodes = get_or_fetch_season(
         series_id=show_id, season_number=season_number
     )
@@ -69,21 +74,47 @@ def search(req: HttpRequest) -> HttpResponse:
 
 @login_required
 def status_update(req: HttpRequest, show_id: int, status: str) -> HttpResponse:
+    if not isinstance(req.user, User):
+        return HttpResponse(status=500)
     try:
         update_or_create_watch_status(
             profile=req.user.profile, show_id=show_id, status=status
         )
-        return HttpResponse(status=200)
+        return render(
+            request=req,
+            template_name="ui/shows/poster_card.djhtml#status-btn-gp",
+            context={
+                "show_id": show_id,
+                "status": status,
+            },
+        )
     except:
-        return HttpResponse(status=500)
+        return render(
+            request=req,
+            template_name="ui/shows/poster_card.djhtml#status-btn-gp",
+            context={
+                "show_id": show_id,
+                "status": status,
+            },
+        )
 
 
 @login_required
 def status_update_episode(req: HttpRequest, episode_id: int) -> HttpResponse:
+    if not isinstance(req.user, User):
+        return HttpResponse(status=500)
     try:
-        update_or_create_episode_watch_status(
+        watched = update_or_create_episode_watch_status(
             profile=req.user.profile, episode_id=episode_id
         )
-        return HttpResponse(status=200)
+        return render(
+            request=req,
+            template_name="ui/shows/season.djhtml#marked-watched-btn",
+            context={"watched": watched, "episode_id": episode_id},
+        )
     except:
-        return HttpResponse(status=500)
+        return render(
+            request=req,
+            template_name="ui/shows/season.djhtml#marked-watched-btn",
+            context={"watched": False, "episode_id": episode_id},
+        )
